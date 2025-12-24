@@ -48,6 +48,7 @@ try {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_email'] = $user['email'];
         $_SESSION['user_name'] = $user['first_name'] . ' ' . $user['last_name'];
+        $_SESSION['user_role'] = $user['role'] ?? '';
         $_SESSION['membership_status'] = $user['membership_status'];
         $_SESSION['last_activity'] = time();
         
@@ -68,6 +69,8 @@ try {
         $redirectUrl = 'dashboard.php';
         if ($user['role'] === 'admin') {
             $redirectUrl = 'admin_dashboard.php';
+        } elseif ($user['role'] === 'moderator') {
+            $redirectUrl = 'moderator_dashboard.php';
         }
         
         echo json_encode([

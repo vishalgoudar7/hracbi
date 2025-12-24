@@ -29,6 +29,32 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Update login status in header
+    const loginLink = document.querySelector('.login-btn');
+    if (loginLink) {
+        const defaultText = loginLink.textContent.trim();
+        fetch('php/session_status.php', { credentials: 'same-origin' })
+            .then(response => response.ok ? response.json() : null)
+            .then(data => {
+                if (!data) {
+                    return;
+                }
+                if (data.logged_in) {
+                    const displayName = data.name ? data.name.split(' ')[0] : 'Member';
+                    loginLink.textContent = `Hi, ${displayName}`;
+                    loginLink.href = data.redirect || 'dashboard.php';
+                    loginLink.title = data.name ? `Logged in as ${data.name}` : 'Logged in';
+                    loginLink.classList.add('logged-in');
+                } else {
+                    loginLink.textContent = defaultText || 'Member Login';
+                    loginLink.href = 'login.html';
+                    loginLink.title = '';
+                    loginLink.classList.remove('logged-in');
+                }
+            })
+            .catch(() => {});
+    }
+
     // Smooth scrolling for anchor links
     const anchorLinks = document.querySelectorAll('a[href^="#"]');
     anchorLinks.forEach(link => {

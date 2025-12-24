@@ -77,17 +77,30 @@ function getTotalUserCount($search = '', $roleFilter = '', $statusFilter = '', $
     }
 }
 
-// Function to get a single user's full details for editing
+// Function to get a single user's details for viewing/editing
 function getFullUserDetails($userId) {
     global $pdo;
     try {
-        $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
+        $stmt = $pdo->prepare(
+            "SELECT id, first_name, last_name, email, phone, date_of_birth, gender, address, city, state, pincode,
+                    occupation, role, status, membership_type, membership_status, membership_expiry
+             FROM users
+             WHERE id = ?"
+        );
         $stmt->execute([$userId]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         error_log("Error getting full user details: " . $e->getMessage());
         return false;
     }
+}
+
+function canViewUsers($user) {
+    return $user && in_array($user['role'] ?? '', ['admin', 'moderator'], true);
+}
+
+function isAdminUser($user) {
+    return $user && ($user['role'] ?? '') === 'admin';
 }
 
 // Fetch Aadhaar/PAN document metadata for a user
@@ -203,8 +216,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'getUsers') {
         exit();
     }
     $currentUser = getUserById($_SESSION['user_id']);
-    if (!$currentUser || $currentUser['role'] !== 'admin') {
-        echo json_encode(['success' => false, 'message' => 'Unauthorized: Not an admin user.']);
+    if (!canViewUsers($currentUser)) {
+        echo json_encode(['success' => false, 'message' => 'Unauthorized: Insufficient permissions.']);
         exit();
     }
 
@@ -230,8 +243,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'getUserDetails') {
         exit();
     }
     $currentUser = getUserById($_SESSION['user_id']);
-    if (!$currentUser || $currentUser['role'] !== 'admin') {
-        echo json_encode(['success' => false, 'message' => 'Unauthorized: Not an admin user.']);
+    if (!canViewUsers($currentUser)) {
+        echo json_encode(['success' => false, 'message' => 'Unauthorized: Insufficient permissions.']);
         exit();
     }
     $userId = (int)($_GET['userId'] ?? 0);
@@ -239,7 +252,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'getUserDetails') {
         try {
             $user = getFullUserDetails($userId);
             if ($user) {
-                $documents = getUserDocuments($userId);
+                $documents = isAdminUser($currentUser) ? getUserDocuments($userId) : [];
                 echo json_encode(['success' => true, 'user' => $user, 'documents' => $documents]);
             } else {
                 echo json_encode(['success' => false, 'message' => 'User not found']);
@@ -262,7 +275,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'updateUser') {
         exit();
     }
     $currentUser = getUserById($_SESSION['user_id']);
-    if (!$currentUser || $currentUser['role'] !== 'admin') {
+    if (!isAdminUser($currentUser)) {
         echo json_encode(['success' => false, 'message' => 'Unauthorized: Not an admin user.']);
         exit();
     }
@@ -297,7 +310,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'deleteUser') {
         exit();
     }
     $currentUser = getUserById($_SESSION['user_id']);
-    if (!$currentUser || $currentUser['role'] !== 'admin') {
+    if (!isAdminUser($currentUser)) {
         echo json_encode(['success' => false, 'message' => 'Unauthorized: Not an admin user.']);
         exit();
     }
@@ -327,7 +340,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'getAdminStats') {
         exit();
     }
     $currentUser = getUserById($_SESSION['user_id']);
-    if (!$currentUser || $currentUser['role'] !== 'admin') {
+    if (!isAdminUser($currentUser)) {
         echo json_encode(['success' => false, 'message' => 'Unauthorized: Not an admin user.']);
         exit();
     }

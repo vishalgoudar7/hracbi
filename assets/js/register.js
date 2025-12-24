@@ -67,7 +67,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const membershipType = document.getElementById('membershipType').value;
         const feeElement = document.getElementById('membershipFee');
         const feeAmount = document.getElementById('feeAmount');
-        
+
+        if (!feeElement || !feeAmount) {
+            return;
+        }
+
         const fees = {
             'individual': '₹500',
             'student': '₹250',
