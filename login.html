@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Login - Human Rights & Anti-Corruption Bureau of India</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="assets/images/logo.png" alt="HRACBI Logo" class="logo-img">
+                    <div class="logo-text">
+                        <h1>Human Rights & Anti-Corruption Bureau of India</h1>
+                        <p>Established 2024 | Non-Profit Organization</p>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <ul class="nav-menu">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="news.html">News & Updates</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="login.html" class="login-btn active">Member Login</a></li>
+                    </ul>
+                    <div class="hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Section -->
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+					<br>
+                        <h2>Member Login</h2>
+                        <p>Access your HRACBI member dashboard</p>
+                    </div>
+                    
+                    <form id="loginForm" class="auth-form" action="php/login.php" method="POST">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <div class="input-group">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="email" name="email" required placeholder="Enter your email">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="password" name="password" required placeholder="Enter your password">
+                                <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="remember">
+                                <span class="checkmark"></span>Remember me</label>
+                            <br><a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
+                        </div>
+                        <br>
+                        <button type="submit" class="btn btn-primary btn-full">Login</button>
+                    </form>
+                    
+                    <div id="loginMessage" class="form-message" style="display: none;"></div>
+                    <br>
+                    <div class="hero-buttons">
+                        <a>Don't have an account? </a><a href="register.html" class="btn btn-secondary">Register here</a>
+                    </div><br>
+                </div>
+                <br>
+                <div class="auth-info">
+                    <h3>Member Benefits</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Access to exclusive resources</li>
+                        <li><i class="fas fa-check"></i> Digital member ID card</li>
+                        <li><i class="fas fa-check"></i> Priority support and assistance</li>
+                        <li><i class="fas fa-check"></i> Event notifications and updates</li>
+                        <li><i class="fas fa-check"></i> Legal aid consultation</li>
+                        <li><i class="fas fa-check"></i> Networking opportunities</li>
+                    </ul>
+                    <br>
+                    <div class="help-section">
+                        <h4>Need Help?</h4>
+                        <p>Contact our support team:</p>
+                        <p><i class="fas fa-phone"></i> +91 96866 16555</p>
+                        <p><i class="fas fa-envelope"></i> info@hracbi.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="assets/images/logo.png" alt="HRACBI Logo">
+                        <h3>HRACBI</h3>
+                    </div>
+                    <p>Fighting for justice, transparency, and human rights across India since 2024.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="news.html">News & Updates</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Policy & Terms</h4>
+                    <ul>
+                        <li><a href="privacy_policy.html">Privacy Policy</a></li>
+                        <li><a href="terms_conditions.html">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Info</h4>
+                    <div class="contact-info">
+                        <p><i class="fas fa-map-marker-alt"></i> Delhi Office: Lakshmi Park, Delhi</p>
+                        <p><i class="fas fa-map-marker-alt"></i> Belagavi Office: SP Office Road, Karnataka</p>
+                        <p><i class="fas fa-phone"></i> +91 96866 16555</p>
+                        <p><i class="fas fa-envelope"></i> info@hracbi.com</p>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Human Rights & Anti-Corruption Bureau of India. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/auth.js"></script>
+</body>
+</html>
