@@ -90,6 +90,27 @@ function getFullUserDetails($userId) {
     }
 }
 
+<<<<<<< HEAD
+=======
+// Fetch Aadhaar/PAN document metadata for a user
+function getUserDocuments($userId) {
+    global $pdo;
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT id, user_id, doc_type, id_number, file_name, original_name, mime_type, file_size, created_at
+             FROM user_documents
+             WHERE user_id = ?
+             ORDER BY doc_type ASC"
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log('Error getting user documents: ' . $e->getMessage());
+        return [];
+    }
+}
+
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
 // Function to update user details from admin panel
 function adminUpdateUser($userId, $userData) {
     global $pdo;
@@ -221,7 +242,12 @@ if (isset($_GET['action']) && $_GET['action'] === 'getUserDetails') {
         try {
             $user = getFullUserDetails($userId);
             if ($user) {
+<<<<<<< HEAD
                 echo json_encode(['success' => true, 'user' => $user]);
+=======
+                $documents = getUserDocuments($userId);
+                echo json_encode(['success' => true, 'user' => $user, 'documents' => $documents]);
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
             } else {
                 echo json_encode(['success' => false, 'message' => 'User not found']);
             }

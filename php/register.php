@@ -19,7 +19,11 @@ if (!checkRateLimit($identifier, 50, 3600)) { // 50 registrations per hour
 }
 
 // Validate and sanitize input
+<<<<<<< HEAD
 $requiredFields = ['firstName', 'lastName', 'email', 'phone', 'dateOfBirth', 'gender', 'address', 'city', 'state', 'pincode', 'password', 'confirmPassword', 'membershipType'];
+=======
+$requiredFields = ['firstName', 'lastName', 'email', 'phone', 'dateOfBirth', 'gender', 'address', 'city', 'state', 'pincode', 'password', 'confirmPassword', 'membershipType', 'aadhaarNumber', 'panNumber'];
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
 $userData = [];
 
 foreach ($requiredFields as $field) {
@@ -71,12 +75,68 @@ if ($age < 18) {
     exit();
 }
 
+<<<<<<< HEAD
+=======
+// Validate Aadhaar (12 digits)
+$aadhaarNumber = preg_replace('/\s+/', '', $userData['aadhaarNumber']);
+if (!preg_match('/^[0-9]{12}$/', $aadhaarNumber)) {
+    echo json_encode(['success' => false, 'message' => 'Please enter a valid 12-digit Aadhaar number.']);
+    exit();
+}
+
+// Validate PAN (ABCDE1234F)
+$panNumber = strtoupper(preg_replace('/\s+/', '', $userData['panNumber']));
+if (!preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/', $panNumber)) {
+    echo json_encode(['success' => false, 'message' => 'Please enter a valid PAN number (e.g., ABCDE1234F).']);
+    exit();
+}
+
+// Validate KYC files
+$maxFileBytes = 2 * 1024 * 1024; // 2MB
+$allowedMime = ['image/jpeg', 'image/png', 'application/pdf'];
+
+function validateUpload($fileKey, $maxBytes, $allowedMime) {
+    if (!isset($_FILES[$fileKey])) {
+        return [false, 'Missing file upload.'];
+    }
+    $f = $_FILES[$fileKey];
+    if ($f['error'] !== UPLOAD_ERR_OK) {
+        return [false, 'File upload failed. Please try again.'];
+    }
+    if ($f['size'] > $maxBytes) {
+        return [false, 'Each document must be 2MB or less.'];
+    }
+    // Server-side MIME check
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($f['tmp_name']);
+    if (!$mime || !in_array($mime, $allowedMime, true)) {
+        return [false, 'Only JPG, PNG or PDF files are allowed.'];
+    }
+    return [true, $mime];
+}
+
+[$okAadhaar, $aadhaarMimeOrErr] = validateUpload('aadhaarFile', $maxFileBytes, $allowedMime);
+if (!$okAadhaar) {
+    echo json_encode(['success' => false, 'message' => $aadhaarMimeOrErr]);
+    exit();
+}
+[$okPan, $panMimeOrErr] = validateUpload('panFile', $maxFileBytes, $allowedMime);
+if (!$okPan) {
+    echo json_encode(['success' => false, 'message' => $panMimeOrErr]);
+    exit();
+}
+
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
 // Check if email already exists
 try {
     $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
     $stmt->execute([$userData['email']]);
     if ($stmt->fetch()) {
+<<<<<<< HEAD
         echo json_encode(['success' => false, 'message' => 'This email is already registered. Please use a different email to add a new member.']);
+=======
+        echo json_encode(['success' => false, 'message' => 'An account with this email address already exists.']);
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
         exit();
     }
 } catch (PDOException $e) {
@@ -101,6 +161,72 @@ try {
     $userId = createUser($userData);
     
     if ($userId) {
+<<<<<<< HEAD
+=======
+        // Save KYC files (store on disk, save metadata in DB)
+        $uploadDir = __DIR__ . '/../uploads/kyc';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+        // Prevent directory listing (optional)
+        if (!file_exists($uploadDir . '/index.html')) {
+            file_put_contents($uploadDir . '/index.html', '');
+        }
+
+        $savedFiles = [];
+
+        $saveOne = function($fileKey, $docType, $idNumber, $mime) use ($uploadDir, $userId, &$savedFiles) {
+            $file = $_FILES[$fileKey];
+            $extMap = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'application/pdf' => 'pdf'
+            ];
+            $ext = $extMap[$mime] ?? 'bin';
+            $safeName = sprintf('%d_%s_%s_%s.%s',
+                (int)$userId,
+                $docType,
+                date('YmdHis'),
+                bin2hex(random_bytes(6)),
+                $ext
+            );
+
+            $dest = $uploadDir . '/' . $safeName;
+            if (!move_uploaded_file($file['tmp_name'], $dest)) {
+                throw new Exception('Failed to save uploaded file.');
+            }
+            $savedFiles[] = $dest;
+
+            // Save metadata
+            $fileMeta = [
+                'file_name' => 'uploads/kyc/' . $safeName,
+                'original_name' => $file['name'],
+                'mime_type' => $mime,
+                'file_size' => (int)$file['size'],
+            ];
+
+            if (!saveUserDocument($userId, $docType, $idNumber, $fileMeta)) {
+                throw new Exception('Failed to save document info.');
+            }
+        };
+
+        try {
+            $saveOne('aadhaarFile', 'aadhaar', $aadhaarNumber, $aadhaarMimeOrErr);
+            $saveOne('panFile', 'pan', $panNumber, $panMimeOrErr);
+        } catch (Exception $e) {
+            // Cleanup files on failure
+            foreach ($savedFiles as $p) {
+                if (file_exists($p)) {
+                    @unlink($p);
+                }
+            }
+            // Rollback user if docs fail
+            $stmt = $pdo->prepare('DELETE FROM users WHERE id = ?');
+            $stmt->execute([$userId]);
+            throw $e;
+        }
+
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
         // Log the registration
         logActivity($userId, 'user_registered', 'New user registration completed');
         
@@ -117,4 +243,8 @@ try {
     error_log("Registration error: " . $e->getMessage());
     echo json_encode(['success' => false, 'message' => 'An error occurred during registration. Please try again.']);
 }
+<<<<<<< HEAD
 ?>
+=======
+?>
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672

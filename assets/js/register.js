@@ -298,4 +298,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialize membership fee display
     updateMembershipFee();
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672

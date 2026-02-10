@@ -10,6 +10,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const userDetailsModal = document.getElementById('userDetailsModal');
     const closeModalButton = userDetailsModal.querySelector('.close-button');
     const editUserForm = document.getElementById('editUserForm');
+<<<<<<< HEAD
+=======
+    const kycDocsContainer = document.getElementById('kycDocsContainer');
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
 
     let currentPage = 1;
     const usersPerPage = 10;
@@ -204,6 +208,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('editMembershipStatus').value = user.membership_status;
                 document.getElementById('editMembershipExpiry').value = user.membership_expiry;
 
+<<<<<<< HEAD
+=======
+                // Render KYC docs
+                renderKycDocs(data.documents || []);
+
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
                 // Set form fields to readonly if in view mode
                 const formFields = editUserForm.querySelectorAll('input, select, textarea');
                 formFields.forEach(field => {
@@ -224,6 +234,67 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+<<<<<<< HEAD
+=======
+    function renderKycDocs(documents) {
+        if (!kycDocsContainer) return;
+        if (!documents || documents.length === 0) {
+            kycDocsContainer.innerHTML = '<div class="kyc-card">No KYC documents uploaded.</div>';
+            return;
+        }
+
+        // Ensure Aadhaar + PAN show even if one missing
+        const byType = {};
+        documents.forEach(d => { byType[d.doc_type] = d; });
+        const order = ['aadhaar', 'pan'];
+
+        kycDocsContainer.innerHTML = '';
+
+        order.forEach(type => {
+            const doc = byType[type];
+            const title = type === 'aadhaar' ? 'Aadhaar' : 'PAN';
+            if (!doc) {
+                kycDocsContainer.insertAdjacentHTML('beforeend', `
+                    <div class="kyc-card">
+                        <h4>${title}</h4>
+                        <div class="kyc-meta">Not uploaded</div>
+                    </div>
+                `);
+                return;
+            }
+
+            const isImage = (doc.mime_type || '').startsWith('image/');
+            const viewUrl = `php/view_document.php?id=${doc.id}`;
+            const downloadUrl = `php/view_document.php?id=${doc.id}&download=1`;
+
+            const preview = isImage
+                ? `<img class="kyc-thumb" src="${viewUrl}" alt="${title} Document">`
+                : `<div class="kyc-meta">PDF File: ${escapeHtml(doc.original_name || 'document.pdf')}</div>`;
+
+            kycDocsContainer.insertAdjacentHTML('beforeend', `
+                <div class="kyc-card">
+                    <h4>${title}</h4>
+                    <div class="kyc-meta"><b>ID:</b> ${escapeHtml(doc.id_number || '')}</div>
+                    ${preview}
+                    <div class="kyc-actions" style="margin-top:10px;">
+                        <a href="${viewUrl}" target="_blank">View</a>
+                        <a href="${downloadUrl}" target="_blank">Download</a>
+                    </div>
+                </div>
+            `);
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#039;');
+    }
+
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
     closeModalButton.addEventListener('click', function() {
         userDetailsModal.style.display = 'none';
     });

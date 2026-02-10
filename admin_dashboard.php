@@ -108,6 +108,18 @@ if (!$user || $user['role'] !== 'admin') {
         .form-group button:hover {
             background-color: #1a368a;
         }
+<<<<<<< HEAD
+=======
+
+        /* KYC preview */
+        .kyc-box { margin-top: 20px; padding: 15px; border: 1px solid #eee; border-radius: 10px; background: #fafafa; }
+        .kyc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .kyc-card { background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 12px; }
+        .kyc-card h4 { margin: 0 0 8px 0; font-size: 14px; }
+        .kyc-meta { font-size: 12px; color: #555; margin: 6px 0 10px 0; }
+        .kyc-thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid #eaeaea; }
+        .kyc-actions a { display: inline-block; margin-right: 10px; font-size: 12px; }
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
     </style>
 </head>
 <body>
@@ -398,6 +410,17 @@ if (!$user || $user['role'] !== 'admin') {
                     <label for="editMembershipExpiry">Membership Expiry</label>
                     <input type="date" id="editMembershipExpiry" name="membershipExpiry">
                 </div>
+<<<<<<< HEAD
+=======
+
+                <!-- KYC Documents Preview (Aadhaar / PAN) -->
+                <div class="kyc-box">
+                    <h3 style="margin:0 0 10px 0;">KYC Documents</h3>
+                    <div id="kycDocsContainer" class="kyc-grid">
+                        <div class="kyc-card">Loading documents...</div>
+                    </div>
+                </div>
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
                 <button type="submit" class="btn btn-primary">Save Changes</button>
             </form>
         </div>

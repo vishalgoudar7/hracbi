@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+<<<<<<< HEAD
 });
 
 // ---- Shared helpers (used by login.js and register.js) ----
@@ -169,3 +170,6 @@ window.validateForm = function(form) {
     form.reportValidity();
     return false;
 };
+=======
+});
+>>>>>>> 5d9bad6a39989c042e1fae4cd274158f508e9672
